@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel launcher</title>
+<style>
+  body { margin:0; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+         gap:24px; background:#0b0b0d; color:#eee; font:20px system-ui, sans-serif; text-align:center; }
+  a { color:#0b0b0d; background:#5ee0ff; padding:24px 48px; border-radius:16px; font-size:32px; font-weight:700;
+      text-decoration:none; }
+  #msg { color:#999; }
+</style>
+</head>
+<body>
+<div id="msg">Looking up the Mac's address…</div>
+<a id="go" hidden></a>
+<script>
+// The Mac (panel/server.py) commits its current IP to ip.json whenever it changes.
+// Read through raw.githubusercontent.com with a cache-buster: fresher than this Pages site's copy.
+const RAW = "https://raw.githubusercontent.com/chaim-aharonson-applitools/panel-launcher/main/ip.json";
+fetch(RAW + "?t=" + Date.now(), {cache: "no-store"})
+  .then(r => r.json())
+  .then(({ip, port}) => {
+    const url = `http://${ip}:${port || 8000}/panel.html`;
+    const go = document.getElementById("go");
+    go.href = url;
+    go.textContent = `Open panel (${ip})`;
+    go.hidden = false;
+    document.getElementById("msg").textContent = "Redirecting…";
+    location.replace(url);
+  })
+  .catch(() => { document.getElementById("msg").textContent = "Couldn't read the address. Reload to try again."; });
+</script>
+</body>
+</html>
