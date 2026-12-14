@@ -27,6 +27,12 @@ fetch(RAW + "?t=" + Date.now(), {cache: "no-store"})
     go.href = url;
     go.textContent = `Open panel (${ip})`;
     go.hidden = false;
+    // ?stay: opened from the panel to be bookmarked. No redirect, and the query is dropped so the bookmark is clean.
+    if (location.search.includes("stay")) {
+      history.replaceState(null, "", location.pathname);
+      document.getElementById("msg").innerHTML = "Bookmark this page now (browser menu ⋮ → ☆),<br>or Add to Home screen.";
+      return;
+    }
     document.getElementById("msg").textContent = "Redirecting…";
     location.replace(url);
   })
